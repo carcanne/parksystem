@@ -90,28 +90,36 @@ void setup() {
   server.begin();
 }
 
-void loop() {
-  server.handleClient();
-  MDNS.update();
-
+// Zeigt die Adresse erneut, sobald ein serieller Monitor geöffnet wird.
+void adresseBeiNeuemMonitorZeigen() {
   static bool serialWasOpen = false;
   if (Serial && !serialWasOpen) printAddress();
   serialWasOpen = Serial;
+}
 
+// Verbindet neu, wenn das WLAN länger als WLAN_NEU_VERBINDEN_NACH_S weg ist.
+void wlanUeberwachen() {
   static unsigned long lastWifiCheck = 0;
   static unsigned long offlineSince = 0;
-  if (millis() - lastWifiCheck > 5000) {
-    lastWifiCheck = millis();
-    if (WiFi.status() == WL_CONNECTED) {
-      offlineSince = 0;
-    } else if (offlineSince == 0) {
-      offlineSince = millis();
-      Serial.printf("WLAN getrennt (Status %d)\n", WiFi.status());
-    } else if (millis() - offlineSince > 30000) {
-      Serial.println("WLAN seit 30 s weg, verbinde neu");
-      digitalWrite(LED_BUILTIN, LOW);
-      connectWifi();
-      offlineSince = 0;
-    }
+  if (millis() - lastWifiCheck <= WLAN_PRUEFINTERVALL_MS) return;
+  lastWifiCheck = millis();
+
+  if (WiFi.status() == WL_CONNECTED) {
+    offlineSince = 0;
+  } else if (offlineSince == 0) {
+    offlineSince = millis();
+    Serial.printf("WLAN getrennt (Status %d)\n", WiFi.status());
+  } else if (millis() - offlineSince > WLAN_NEU_VERBINDEN_NACH_S * 1000UL) {
+    Serial.printf("WLAN seit %d s weg, verbinde neu\n", WLAN_NEU_VERBINDEN_NACH_S);
+    digitalWrite(LED_BUILTIN, LOW);
+    connectWifi();
+    offlineSince = 0;
   }
+}
+
+void loop() {
+  server.handleClient();
+  MDNS.update();
+  adresseBeiNeuemMonitorZeigen();
+  wlanUeberwachen();
 }
