@@ -71,8 +71,8 @@ class Parkhaus {
 
     const Fahrzeug& fahrzeug = *speicher_.finden(kennzeichen);
     log_.info("Einfahrt " + kennzeichen + " um " + zeitText(fahrzeug.einfahrtUnixzeit));
-    return erfolg(
-        "Willkommen! " + kennzeichen + " ist um " + zeitText(fahrzeug.einfahrtUnixzeit) + " eingefahren.",
+    return erfolg("Willkommen! " + kennzeichen + " ist um " +
+                      zeitText(fahrzeug.einfahrtUnixzeit) + " eingefahren.",
                   fahrzeugFeld(fahrzeug));
   }
 
@@ -282,8 +282,8 @@ class Parkhaus {
   std::string fahrzeugJson(const Fahrzeug& fahrzeug) const {
     long minutenGeparkt = minuten(fahrzeug);
     return "{\"plate\":\"" + fahrzeug.kennzeichen + "\",\"entry\":\"" +
-           zeitText(fahrzeug.einfahrtUnixzeit) + "\",\"minutes\":" + std::to_string(minutenGeparkt) +
-           ",\"fee\":\"" + chf(feeRappen(minutenGeparkt)) + "\",\"paid\":" +
+           zeitText(fahrzeug.einfahrtUnixzeit) + "\",\"minutes\":" +
+           std::to_string(minutenGeparkt) + ",\"fee\":\"" + chf(feeRappen(minutenGeparkt)) + "\",\"paid\":" +
            (bezahlt(fahrzeug) ? "true" : "false") + ",\"paidAmount\":\"" +
            chf(fahrzeug.bezahltRappen) + "\",\"open\":\"" + chf(offenRappen(fahrzeug)) + "\"}";
   }

@@ -40,7 +40,9 @@ class HttpKasse : public Kasse {
 
   // Liefern den HTTP-Status oder <= 0 bei Verbindungsfehler bzw. Antwort ohne JSON.
   int get(const String& path, String& body) { return anfrage(path, nullptr, body); }
-  int post(const String& path, const String& form, String& body) { return anfrage(path, &form, body); }
+  int post(const String& path, const String& form, String& body) {
+    return anfrage(path, &form, body);
+  }
 
  private:
   int anfrage(const String& path, const String* form, String& body) {
