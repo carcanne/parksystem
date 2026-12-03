@@ -122,13 +122,17 @@ void setup() {
   server.begin();
 }
 
+// Zeigt die Adresse erneut, sobald ein serieller Monitor geöffnet wird.
+void adresseBeiNeuemMonitorZeigen() {
+  static bool serialWasOpen = false;
+  if (Serial && !serialWasOpen) printAddress();
+  serialWasOpen = Serial;
+}
+
 void loop() {
   server.handleClient();
   MDNS.update();
   einfahrt.update();
   ausfahrt.update();
-
-  static bool serialWasOpen = false;
-  if (Serial && !serialWasOpen) printAddress();
-  serialWasOpen = Serial;
+  adresseBeiNeuemMonitorZeigen();
 }
