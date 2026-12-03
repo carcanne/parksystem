@@ -56,11 +56,11 @@ void connectWifi() {
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(HOSTNAME);
   IPAddress gateway(GATEWAY_IP);
-  WiFi.config(IPAddress(KASSE_IP), gateway, gateway, IPAddress(255, 255, 255, 0));
+  WiFi.config(IPAddress(KASSE_IP), gateway, gateway, IPAddress(SUBNET_MASK));
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   Serial.print("Verbinde mit WLAN " WIFI_SSID);
   while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
+    delay(WLAN_WARTEN_MS);
     Serial.print(".");
   }
   Serial.println();
@@ -69,7 +69,7 @@ void connectWifi() {
 }
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(SERIAL_BAUD);
   pinMode(LED_BUILTIN, OUTPUT);
   connectWifi();
   MDNS.begin(HOSTNAME);
