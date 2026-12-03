@@ -36,6 +36,7 @@ struct Ergebnis {
 class Parkhaus {
  public:
   static constexpr long long UHR_GUELTIG_AB = 1700000000LL;
+  static constexpr long MAX_TESTMINUTEN = 999999;
 
   Parkhaus(Fahrzeugspeicher& speicher, Uhr& uhr, Log& log)
       : speicher_(speicher), uhr_(uhr), log_(log) {}
@@ -136,16 +137,13 @@ class Parkhaus {
     Fahrzeug* fahrzeug = bekanntesFahrzeug(eingabe, kennzeichen, abweisung);
     if (fahrzeug == nullptr) return abweisung;
 
-    std::string text = trim(minutenEingabe);
-    bool nurZiffern = !text.empty() && text.size() <= 6;
-    for (char c : text) {
-      if (!isdigit((unsigned char)c)) nurZiffern = false;
-    }
-    if (!nurZiffern) {
-      return fehler(400, "MINUTES", "Bitte die Minuten als ganze Zahl zwischen 0 und 999999 eingeben.");
+    long minuten;
+    if (!minutenLesen(minutenEingabe, minuten)) {
+      return fehler(400, "MINUTES",
+                    "Bitte die Minuten als ganze Zahl zwischen 0 und " +
+                        std::to_string(MAX_TESTMINUTEN) + " eingeben.");
     }
 
-    long minuten = atol(text.c_str());
     fahrzeug->einfahrt = uhr_.jetzt() - (long long)minuten * 60;
     return erfolg("Einfahrtszeit von " + kennzeichen + " auf vor " + std::to_string(minuten) +
                       " Minuten gesetzt, offener Betrag " + chf(offenRappen(*fahrzeug)) + ".",
@@ -194,6 +192,18 @@ class Parkhaus {
     size_t anfang = s.find_first_not_of(" \t\r\n");
     size_t ende = s.find_last_not_of(" \t\r\n");
     return anfang == std::string::npos ? "" : s.substr(anfang, ende - anfang + 1);
+  }
+
+  // Testfeld: nur Ziffern, höchstens MAX_TESTMINUTEN. false bei ungültiger Eingabe.
+  static bool minutenLesen(const std::string& eingabe, long& minuten) {
+    std::string text = trim(eingabe);
+    const size_t maxStellen = std::to_string(MAX_TESTMINUTEN).size();
+    if (text.empty() || text.size() > maxStellen) return false;
+    for (char c : text) {
+      if (!isdigit((unsigned char)c)) return false;
+    }
+    minuten = atol(text.c_str());
+    return true;
   }
 
   bool stellen(const std::string& epochText) {
