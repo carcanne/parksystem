@@ -51,7 +51,7 @@ void handleVehicles() {
     return;
   }
   String body;
-  int code = httpKasse.anfrage("/api/vehicles", nullptr, body);
+  int code = httpKasse.get("/api/vehicles", body);
   failed = code != 200;
   if (failed) {
     lastFailure = millis();
