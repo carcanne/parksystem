@@ -13,8 +13,15 @@ enum PlateCheck {
 
 const size_t PLATE_LEN = 16;
 
+// Schweizer Kennzeichen: zwei Buchstaben (Kanton) und ein bis sechs Ziffern.
+const size_t PLATE_LETTERS = 2;
+const size_t PLATE_MIN_DIGITS = 1;
+const size_t PLATE_MAX_DIGITS = 6;
+// Längere Eingaben (ohne Leerzeichen) sind sicher ungültig.
+const size_t PLATE_INPUT_MAX = 32;
+
 inline PlateCheck normalizePlate(const char* in, char* out, size_t outSize) {
-  char compact[32];
+  char compact[PLATE_INPUT_MAX];
   size_t len = 0;
   bool hasLetter = false;
 
@@ -32,15 +39,17 @@ inline PlateCheck normalizePlate(const char* in, char* out, size_t outSize) {
 
   if (len == 0) return PLATE_EMPTY;
   if (!hasLetter) return PLATE_NO_LETTERS;
-  if (len < 3 || len > 8) return PLATE_BAD_FORMAT;
-  if (!isupper((unsigned char)compact[0]) || !isupper((unsigned char)compact[1])) {
+  if (len < PLATE_LETTERS + PLATE_MIN_DIGITS || len > PLATE_LETTERS + PLATE_MAX_DIGITS) {
     return PLATE_BAD_FORMAT;
   }
-  for (size_t i = 2; i < len; i++) {
+  for (size_t i = 0; i < PLATE_LETTERS; i++) {
+    if (!isupper((unsigned char)compact[i])) return PLATE_BAD_FORMAT;
+  }
+  for (size_t i = PLATE_LETTERS; i < len; i++) {
     if (!isdigit((unsigned char)compact[i])) return PLATE_BAD_FORMAT;
   }
 
-  snprintf(out, outSize, "%c%c %s", compact[0], compact[1], compact + 2);
+  snprintf(out, outSize, "%.*s %s", (int)PLATE_LETTERS, compact, compact + PLATE_LETTERS);
   return PLATE_OK;
 }
 
