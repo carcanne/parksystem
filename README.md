@@ -146,7 +146,7 @@ Spalten: **K** = `test_kasse`, **S** = `test_schranken` (beide mit Test Doubles)
 | Ergänzung | Laufende Uhr wird nicht verstellt (Korrektur K-2), ungültige Zeit | ✔ | | | FakeUhr |
 | Ergänzung | Antwort ohne JSON / ohne Zustimmung öffnet nicht | | ✔ | | KasseStub |
 
-Total: 34 Testfälle in `test_kasse`, 17 in `test_schranken`, alle bestanden. Als
+Total: 37 Testfälle in `test_kasse`, 17 in `test_schranken`, alle bestanden. Als
 Gegenprobe haben wir absichtlich Fehler eingebaut (Schranke schliesst bei `>` statt `>=`
 5000 ms, Ausfahrt ohne Bezahlprüfung). Die Tests schlagen dann wie erwartet fehl.
 
@@ -184,6 +184,12 @@ Arduino-Attrappe ausgeführt und am Ende auf den Picos geprüft. Der Systemtest 
 Servo-Puls und LED-Zustand nur im Protokoll aus. Ob die Schranke offen ist, liest er aus
 der Logik (`istOffen()`), nicht aus den simulierten Pins. Ein kurzer Durchlauf der
 oben genannten Punkte auf der Hardware (Anhang B des Testprotokolls) bleibt deshalb nötig.
+
+## Refactoring
+
+Im Branch `refactoring` wurde der Code nach einem Review lesbarer gemacht, ohne das
+Verhalten zu ändern. Findings, umgesetzte und nicht umgesetzte Punkte sowie die
+Reflexion stehen in [REVIEW.md](REVIEW.md).
 
 ## User Stories
 
