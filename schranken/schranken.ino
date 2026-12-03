@@ -13,13 +13,13 @@
 #include "arduino_uhr.h"
 
 // Produktive Abhängigkeiten, über den Konstruktor an die Logik übergeben.
-ServoSchranke entryServo(ENTRY_SERVO_PIN, ENTRY_LED_PIN);
-ServoSchranke exitServo(EXIT_SERVO_PIN, EXIT_LED_PIN);
+ServoSchranke einfahrtsSchranke(ENTRY_SERVO_PIN, ENTRY_LED_PIN);
+ServoSchranke ausfahrtsSchranke(EXIT_SERVO_PIN, EXIT_LED_PIN);
 HttpKasse httpKasse;
 ArduinoUhr uhr;
 
-Durchfahrt entryBarrier(Richtung::Einfahrt, entryServo, httpKasse, uhr);
-Durchfahrt exitBarrier(Richtung::Ausfahrt, exitServo, httpKasse, uhr);
+Durchfahrt einfahrt(Richtung::Einfahrt, einfahrtsSchranke, httpKasse, uhr);
+Durchfahrt ausfahrt(Richtung::Ausfahrt, ausfahrtsSchranke, httpKasse, uhr);
 
 WebServer server(80);
 
@@ -36,12 +36,12 @@ void sendJson(int status, const String& json) {
 
 // Simulierte Kamera: die Weboberfläche liefert das Kennzeichen, die Logik entscheidet.
 void handlePassage(Durchfahrt& durchfahrt) {
-  Antwort a = durchfahrt.fahrzeugErkannt(server.arg("plate").c_str(), server.arg("epoch").c_str());
-  sendJson(a.status, String(a.json.c_str()));
+  Antwort antwort = durchfahrt.fahrzeugErkannt(server.arg("plate").c_str(), server.arg("epoch").c_str());
+  sendJson(antwort.status, String(antwort.json.c_str()));
 }
 
-void handleEntry() { handlePassage(entryBarrier); }
-void handleExit() { handlePassage(exitBarrier); }
+void handleEntry() { handlePassage(einfahrt); }
+void handleExit() { handlePassage(ausfahrt); }
 
 void handleVehicles() {
   static unsigned long lastFailure = 0;
@@ -62,12 +62,12 @@ void handleVehicles() {
 }
 
 void handleBarriers() {
-  String j = "{\"entry\":";
-  j += entryBarrier.istOffen() ? "true" : "false";
-  j += ",\"exit\":";
-  j += exitBarrier.istOffen() ? "true" : "false";
-  j += "}";
-  sendJson(200, j);
+  String json = "{\"entry\":";
+  json += einfahrt.istOffen() ? "true" : "false";
+  json += ",\"exit\":";
+  json += ausfahrt.istOffen() ? "true" : "false";
+  json += "}";
+  sendJson(200, json);
 }
 
 void handlePage() {
@@ -94,21 +94,21 @@ void startAccessPoint() {
 }
 
 void selfTest() {
-  for (Durchfahrt* b : {&entryBarrier, &exitBarrier}) {
+  for (Durchfahrt* durchfahrt : {&einfahrt, &ausfahrt}) {
     delay(SELBSTTEST_SCHRITT_MS);
-    b->oeffnen();
+    durchfahrt->oeffnen();
     delay(SELBSTTEST_SCHRITT_MS);
-    b->schliessen();
+    durchfahrt->schliessen();
   }
 }
 
 void setup() {
   Serial.begin(SERIAL_BAUD);
   pinMode(LED_BUILTIN, OUTPUT);
-  entryServo.begin();
-  exitServo.begin();
-  entryBarrier.schliessen();
-  exitBarrier.schliessen();
+  einfahrtsSchranke.begin();
+  ausfahrtsSchranke.begin();
+  einfahrt.schliessen();
+  ausfahrt.schliessen();
   selfTest();
   startAccessPoint();
   MDNS.begin(HOSTNAME);
@@ -125,8 +125,8 @@ void setup() {
 void loop() {
   server.handleClient();
   MDNS.update();
-  entryBarrier.update();
-  exitBarrier.update();
+  einfahrt.update();
+  ausfahrt.update();
 
   static bool serialWasOpen = false;
   if (Serial && !serialWasOpen) printAddress();

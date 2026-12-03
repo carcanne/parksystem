@@ -104,8 +104,8 @@ static HttpResponse testTime(const std::string& plate, int minutes) {
 }
 static std::string vehicleList() { return schrankenApi(HTTP_GET, "/api/vehicles", "").body; }
 
-static bool entryOpen() { return schranken::entryBarrier.istOffen(); }
-static bool exitOpen() { return schranken::exitBarrier.istOffen(); }
+static bool entryOpen() { return schranken::einfahrt.istOffen(); }
+static bool exitOpen() { return schranken::ausfahrt.istOffen(); }
 
 static std::string barrierText(bool open, int servoPin, int ledPin) {
   unsigned level = sim::pwm()[servoPin];
