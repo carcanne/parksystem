@@ -370,5 +370,45 @@ int main() {
     CHECK_EQ(echt.alle().size(), (size_t)MAX_VEHICLES);           // ... aber nicht gespeichert
   });
 
+  // ---------- Charakterisierung für das Refactoring ----------
+  // Halten die genauen Meldungen fest, die vor dem Refactoring von keinem Test wörtlich
+  // geprüft wurden. Laufen gegen den alten und den neuen Stand unverändert durch.
+
+  testfall("Refactoring: Meldungen von gebuehr() offen, bezahlt, Nachzahlung", [] {
+    Testkasse k;
+    k.einfahrt("ZG 7");
+    CHECK_EQ(k.parkhaus.gebuehr("ZG 7").meldung, std::string("Offener Betrag für ZG 7: CHF 2.00."));
+    k.parkhaus.bezahlen("ZG 7");
+    CHECK_EQ(k.parkhaus.gebuehr("ZG 7").meldung,
+             std::string("Die Gebühr für ZG 7 ist bezahlt (CHF 2.00), offener Betrag CHF 0.00."));
+    k.uhr.vorstellen(61 * MINUTE);
+    CHECK_EQ(k.parkhaus.gebuehr("ZG 7").meldung,
+             std::string("Offener Betrag für ZG 7: CHF 2.00. Bereits bezahlt: CHF 2.00."));
+  });
+
+  testfall("Refactoring: Meldung und open-Feld bei Ausfahrt mit Nachzahlung", [] {
+    Testkasse k;
+    k.einfahrt("ZG 7");
+    k.parkhaus.bezahlen("ZG 7");
+    k.uhr.vorstellen(61 * MINUTE);
+    Ergebnis e = k.parkhaus.ausfahrt("ZG 7");
+    CHECK_EQ(e.meldung, std::string("Seit der Zahlung von CHF 2.00 hat eine weitere Stunde begonnen. "
+                                    "Die Nachzahlung von CHF 2.00 für ZG 7 ist noch offen. "
+                                    "Bitte an der Kasse oder am Automaten bezahlen."));
+    CHECK_EQ(feld(e.json(), "open"), std::string("CHF 2.00"));
+  });
+
+  testfall("Refactoring: Testfeld prüft die Minuten-Eingabe", [] {
+    Testkasse k;
+    k.einfahrt("AG 123456");
+    for (const char* ungueltig : {"", "   ", "abc", "-5", "1.5", "1234567"}) {
+      CHECK_EQ(k.parkhaus.testzeit("AG 123456", ungueltig).code, std::string("MINUTES"));
+    }
+    Ergebnis e = k.parkhaus.testzeit("AG 123456", " 61 ");
+    CHECK_EQ(e.meldung, std::string("Einfahrtszeit von AG 123456 auf vor 61 Minuten gesetzt, "
+                                    "offener Betrag CHF 4.00."));
+    CHECK_EQ(k.parkhaus.testzeit("AG 123456", "999999").status, 200);
+  });
+
   return testing::ergebnis();
 }
