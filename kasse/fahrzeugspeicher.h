@@ -5,8 +5,8 @@
 
 struct Fahrzeug {
   std::string kennzeichen;
-  long long einfahrt;   // Unix-Zeit
-  long bezahltRappen;   // bisher bezahlter Betrag
+  long long einfahrtUnixzeit;
+  long bezahltRappen;
 };
 
 // Speicherung der eingefahrenen Fahrzeuge.

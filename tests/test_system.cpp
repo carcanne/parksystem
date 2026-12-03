@@ -192,9 +192,9 @@ int main(int argc, char** argv) {
 
   {
     kasse::Fahrzeug* v = kasse::speicher.finden("AG 123456");
-    long long diff = v ? (long long)v->einfahrt - entryNotebook : 9999;
+    long long diff = v ? (long long)v->einfahrtUnixzeit - entryNotebook : 9999;
     record("TF-03", v && llabs(diff) <= 60,
-           "Einfahrtszeit Kasse " + kasse::Parkhaus::zeitText(v->einfahrt) + ", Notebook " +
+           "Einfahrtszeit Kasse " + kasse::Parkhaus::zeitText(v->einfahrtUnixzeit) + ", Notebook " +
                notebookTime(entryNotebook) + ", Abweichung " + std::to_string(diff) + " s");
   }
 
@@ -204,10 +204,10 @@ int main(int argc, char** argv) {
     std::string list = vehicleList();
     kasse::Fahrzeug* a = kasse::speicher.finden("AG 123456");
     kasse::Fahrzeug* b = kasse::speicher.finden("LU 4711");
-    bool pass = r.code == 200 && entryOpen() && a && b && a->einfahrt != b->einfahrt;
+    bool pass = r.code == 200 && entryOpen() && a && b && a->einfahrtUnixzeit != b->einfahrtUnixzeit;
     record("TF-04", pass,
-           entryText() + "; Liste: AG 123456 seit " + kasse::Parkhaus::zeitText(a->einfahrt) +
-               ", LU 4711 seit " + (b ? kasse::Parkhaus::zeitText(b->einfahrt) : std::string("-")));
+           entryText() + "; Liste: AG 123456 seit " + kasse::Parkhaus::zeitText(a->einfahrtUnixzeit) +
+               ", LU 4711 seit " + (b ? kasse::Parkhaus::zeitText(b->einfahrtUnixzeit) : std::string("-")));
   }
   advance(6000);
 

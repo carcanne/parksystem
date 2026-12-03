@@ -55,7 +55,7 @@ int main() {
     Testkasse k;
     k.uhr.vorstellen(42);
     k.einfahrt("AG 123456");
-    CHECK_EQ(k.speicher.finden("AG 123456")->einfahrt, START + 42);
+    CHECK_EQ(k.speicher.finden("AG 123456")->einfahrtUnixzeit, START + 42);
   });
 
   testfall("TF-04 LU 4711 einfahren: beide Fahrzeuge mit eigener Einfahrtszeit", [] {
@@ -64,8 +64,8 @@ int main() {
     k.uhr.vorstellen(20);
     CHECK_EQ(k.einfahrt("LU 4711").status, 200);
     CHECK_EQ(k.speicher.fahrzeuge.size(), (size_t)2);
-    CHECK_EQ(k.speicher.finden("AG 123456")->einfahrt, START);
-    CHECK_EQ(k.speicher.finden("LU 4711")->einfahrt, START + 20);
+    CHECK_EQ(k.speicher.finden("AG 123456")->einfahrtUnixzeit, START);
+    CHECK_EQ(k.speicher.finden("LU 4711")->einfahrtUnixzeit, START + 20);
   });
 
   struct Ungueltig {
@@ -291,7 +291,7 @@ int main() {
     Ergebnis e = p.einfahrt("AG 123456", START_TEXT);
     CHECK_EQ(e.status, 200);
     CHECK(p.uhrGestellt());
-    CHECK_EQ(speicher.finden("AG 123456")->einfahrt, START);
+    CHECK_EQ(speicher.finden("AG 123456")->einfahrtUnixzeit, START);
   });
 
   testfall("TF-32 Ohne gestellte Uhr und ohne Browser-Zeit: Einfahrt abgewiesen, kein Eintrag", [] {

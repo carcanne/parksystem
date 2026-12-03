@@ -70,9 +70,9 @@ class Parkhaus {
     }
 
     const Fahrzeug& fahrzeug = *speicher_.finden(kennzeichen);
-    log_.info("Einfahrt " + kennzeichen + " um " + zeitText(fahrzeug.einfahrt));
+    log_.info("Einfahrt " + kennzeichen + " um " + zeitText(fahrzeug.einfahrtUnixzeit));
     return erfolg(
-        "Willkommen! " + kennzeichen + " ist um " + zeitText(fahrzeug.einfahrt) + " eingefahren.",
+        "Willkommen! " + kennzeichen + " ist um " + zeitText(fahrzeug.einfahrtUnixzeit) + " eingefahren.",
                   fahrzeugFeld(fahrzeug));
   }
 
@@ -144,7 +144,7 @@ class Parkhaus {
                         std::to_string(MAX_TESTMINUTEN) + " eingeben.");
     }
 
-    fahrzeug->einfahrt = uhr_.jetzt() - (long long)minuten * 60;
+    fahrzeug->einfahrtUnixzeit = uhr_.jetzt() - (long long)minuten * 60;
     return erfolg("Einfahrtszeit von " + kennzeichen + " auf vor " + std::to_string(minuten) +
                       " Minuten gesetzt, offener Betrag " + chf(offenRappen(*fahrzeug)) + ".",
                   fahrzeugFeld(*fahrzeug));
@@ -267,7 +267,7 @@ class Parkhaus {
   }
 
   long minuten(const Fahrzeug& fahrzeug) const {
-    return parkedMinutes(fahrzeug.einfahrt, uhr_.jetzt());
+    return parkedMinutes(fahrzeug.einfahrtUnixzeit, uhr_.jetzt());
   }
   long offenRappen(const Fahrzeug& fahrzeug) const {
     return openRappen(minuten(fahrzeug), fahrzeug.bezahltRappen);
@@ -282,7 +282,7 @@ class Parkhaus {
   std::string fahrzeugJson(const Fahrzeug& fahrzeug) const {
     long minutenGeparkt = minuten(fahrzeug);
     return "{\"plate\":\"" + fahrzeug.kennzeichen + "\",\"entry\":\"" +
-           zeitText(fahrzeug.einfahrt) + "\",\"minutes\":" + std::to_string(minutenGeparkt) +
+           zeitText(fahrzeug.einfahrtUnixzeit) + "\",\"minutes\":" + std::to_string(minutenGeparkt) +
            ",\"fee\":\"" + chf(feeRappen(minutenGeparkt)) + "\",\"paid\":" +
            (bezahlt(fahrzeug) ? "true" : "false") + ",\"paidAmount\":\"" +
            chf(fahrzeug.bezahltRappen) + "\",\"open\":\"" + chf(offenRappen(fahrzeug)) + "\"}";
