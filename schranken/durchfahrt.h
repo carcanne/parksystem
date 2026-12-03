@@ -29,11 +29,12 @@ class Durchfahrt {
 
   // Kamera bzw. Weboberfläche hat ein Kennzeichen erkannt.
   Antwort fahrzeugErkannt(const std::string& kennzeichen, const std::string& browserZeit) {
-    KassenAntwort a = richtung_ == Richtung::Einfahrt ? kasse_.einfahrt(kennzeichen, browserZeit)
-                                                       : kasse_.ausfahrt(kennzeichen, browserZeit);
-    if (a.status <= 0) return {503, VERBINDUNGSFEHLER};
-    if (a.status == 200 && a.body.find("\"ok\":true") != std::string::npos) oeffnen();
-    return {a.status, a.body};
+    KassenAntwort antwort = richtung_ == Richtung::Einfahrt
+                                ? kasse_.einfahrt(kennzeichen, browserZeit)
+                                : kasse_.ausfahrt(kennzeichen, browserZeit);
+    if (antwort.status <= 0) return {503, VERBINDUNGSFEHLER};
+    if (kasseErlaubt(antwort)) oeffnen();
+    return {antwort.status, antwort.body};
   }
 
   // Regelmässig aus loop() aufrufen.
@@ -55,6 +56,10 @@ class Durchfahrt {
   bool istOffen() const { return offen_; }
 
  private:
+  static bool kasseErlaubt(const KassenAntwort& antwort) {
+    return antwort.status == 200 && antwort.body.find("\"ok\":true") != std::string::npos;
+  }
+
   Richtung richtung_;
   Schranke& schranke_;
   Kasse& kasse_;
