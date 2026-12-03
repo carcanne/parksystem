@@ -105,12 +105,15 @@ class Parkhaus {
     Fahrzeug* fahrzeug = bekanntesFahrzeug(eingabe, kennzeichen, abweisung);
     if (fahrzeug == nullptr) return abweisung;
 
+    if (bezahlt(*fahrzeug)) {
+      return erfolg("Die Gebühr für " + kennzeichen + " ist bezahlt (" +
+                        chf(fahrzeug->bezahltRappen) + "), offener Betrag CHF 0.00.",
+                    fahrzeugFeld(*fahrzeug));
+    }
+
     std::string meldung =
-        bezahlt(*fahrzeug)
-            ? "Die Gebühr für " + kennzeichen + " ist bezahlt (" + chf(fahrzeug->bezahltRappen) +
-                  "), offener Betrag CHF 0.00."
-            : "Offener Betrag für " + kennzeichen + ": " + chf(offenRappen(*fahrzeug)) + ".";
-    if (!bezahlt(*fahrzeug) && fahrzeug->bezahltRappen > 0) {
+        "Offener Betrag für " + kennzeichen + ": " + chf(offenRappen(*fahrzeug)) + ".";
+    if (fahrzeug->bezahltRappen > 0) {
       meldung += " Bereits bezahlt: " + chf(fahrzeug->bezahltRappen) + ".";
     }
     return erfolg(meldung, fahrzeugFeld(*fahrzeug));
