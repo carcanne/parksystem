@@ -46,7 +46,7 @@ void handleExit() { handlePassage(exitBarrier); }
 void handleVehicles() {
   static unsigned long lastFailure = 0;
   static bool failed = false;
-  if (failed && millis() - lastFailure < 10000) {
+  if (failed && millis() - lastFailure < KASSE_PAUSE_NACH_FEHLER_MS) {
     sendJson(503, VERBINDUNGSFEHLER);
     return;
   }
@@ -84,10 +84,10 @@ void startAccessPoint() {
   WiFi.mode(WIFI_AP);
   WiFi.setHostname(HOSTNAME);
   IPAddress ip(AP_IP);
-  WiFi.softAPConfig(ip, ip, IPAddress(255, 255, 255, 0));
+  WiFi.softAPConfig(ip, ip, IPAddress(SUBNET_MASK));
   while (!WiFi.softAP(AP_SSID, AP_PASSWORD)) {
     Serial.println("WLAN konnte nicht geöffnet werden, neuer Versuch ...");
-    delay(1000);
+    delay(WLAN_NEUER_VERSUCH_MS);
   }
   printAddress();
   digitalWrite(LED_BUILTIN, HIGH);
@@ -95,15 +95,15 @@ void startAccessPoint() {
 
 void selfTest() {
   for (Durchfahrt* b : {&entryBarrier, &exitBarrier}) {
-    delay(1000);
+    delay(SELBSTTEST_SCHRITT_MS);
     b->oeffnen();
-    delay(1000);
+    delay(SELBSTTEST_SCHRITT_MS);
     b->schliessen();
   }
 }
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(SERIAL_BAUD);
   pinMode(LED_BUILTIN, OUTPUT);
   entryServo.begin();
   exitServo.begin();
