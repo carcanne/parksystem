@@ -81,18 +81,7 @@ class Parkhaus {
     Fahrzeug* fahrzeug = bekanntesFahrzeug(eingabe, kennzeichen, abweisung);
     if (fahrzeug == nullptr) return abweisung;
 
-    if (!bezahlt(*fahrzeug)) {
-      std::string offen = chf(offenRappen(*fahrzeug));
-      std::string grund = fahrzeug->bezahltRappen > 0
-                              ? "Seit der Zahlung von " + chf(fahrzeug->bezahltRappen) +
-                                    " hat eine weitere Stunde begonnen. Die Nachzahlung von " +
-                                    offen
-                              : "Die Parkgebühr von " + offen;
-      return fehler(402, "UNPAID",
-                    grund + " für " + kennzeichen +
-                        " ist noch offen. Bitte an der Kasse oder am Automaten bezahlen.",
-                    "\"open\":\"" + offen + "\"");
-    }
+    if (!bezahlt(*fahrzeug)) return nichtBezahlt(*fahrzeug);
 
     log_.info("Ausfahrt " + kennzeichen);
     speicher_.entfernen(kennzeichen);
@@ -249,6 +238,22 @@ class Parkhaus {
                  "Das Fahrzeug " + kennzeichen + " ist unbekannt, es steht nicht im Parkhaus.");
     }
     return fahrzeug;
+  }
+
+  // Abweisung an der Ausfahrt; unterscheidet die erste Gebühr von einer Nachzahlung.
+  Ergebnis nichtBezahlt(const Fahrzeug& fahrzeug) const {
+    std::string offen = chf(offenRappen(fahrzeug));
+    std::string grund;
+    if (fahrzeug.bezahltRappen > 0) {
+      grund = "Seit der Zahlung von " + chf(fahrzeug.bezahltRappen) +
+              " hat eine weitere Stunde begonnen. Die Nachzahlung von " + offen;
+    } else {
+      grund = "Die Parkgebühr von " + offen;
+    }
+    return fehler(402, "UNPAID",
+                  grund + " für " + fahrzeug.kennzeichen +
+                      " ist noch offen. Bitte an der Kasse oder am Automaten bezahlen.",
+                  "\"open\":\"" + offen + "\"");
   }
 
   long minuten(const Fahrzeug& fahrzeug) const {
