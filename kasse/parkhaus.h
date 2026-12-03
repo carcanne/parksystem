@@ -72,7 +72,7 @@ class Parkhaus {
     log_.info("Einfahrt " + kennzeichen + " um " + zeitText(fahrzeug.einfahrt));
     return erfolg(
         "Willkommen! " + kennzeichen + " ist um " + zeitText(fahrzeug.einfahrt) + " eingefahren.",
-                  "\"vehicle\":" + fahrzeugJson(fahrzeug));
+                  fahrzeugFeld(fahrzeug));
   }
 
   Ergebnis ausfahrt(const std::string& eingabe) {
@@ -113,7 +113,7 @@ class Parkhaus {
     if (!bezahlt(*fahrzeug) && fahrzeug->bezahltRappen > 0) {
       meldung += " Bereits bezahlt: " + chf(fahrzeug->bezahltRappen) + ".";
     }
-    return erfolg(meldung, "\"vehicle\":" + fahrzeugJson(*fahrzeug));
+    return erfolg(meldung, fahrzeugFeld(*fahrzeug));
   }
 
   Ergebnis bezahlen(const std::string& eingabe) {
@@ -126,7 +126,7 @@ class Parkhaus {
       return fehler(409, "ALREADY_PAID",
                     "Die Gebühr für " + kennzeichen + " wurde bereits bezahlt (" +
                         chf(fahrzeug->bezahltRappen) + "), eine zweite Zahlung ist nicht möglich.",
-                    "\"vehicle\":" + fahrzeugJson(*fahrzeug));
+                    fahrzeugFeld(*fahrzeug));
     }
 
     long betrag = offenRappen(*fahrzeug);
@@ -134,7 +134,7 @@ class Parkhaus {
     log_.info("Zahlung " + kennzeichen + ": " + chf(betrag));
     return erfolg(
         "Zahlung über " + chf(betrag) + " für " + kennzeichen + " bestätigt, Status bezahlt.",
-                  "\"vehicle\":" + fahrzeugJson(*fahrzeug));
+                  fahrzeugFeld(*fahrzeug));
   }
 
   // Testfeld der Kassen-Seite: Einfahrtszeit auf "vor <minuten> Minuten" setzen.
@@ -157,7 +157,7 @@ class Parkhaus {
     fahrzeug->einfahrt = uhr_.jetzt() - (long long)minuten * 60;
     return erfolg("Einfahrtszeit von " + kennzeichen + " auf vor " + std::to_string(minuten) +
                       " Minuten gesetzt, offener Betrag " + chf(offenRappen(*fahrzeug)) + ".",
-                  "\"vehicle\":" + fahrzeugJson(*fahrzeug));
+                  fahrzeugFeld(*fahrzeug));
   }
 
   std::string fahrzeugliste() const {
@@ -255,6 +255,11 @@ class Parkhaus {
     return openRappen(minuten(fahrzeug), fahrzeug.bezahltRappen);
   }
   bool bezahlt(const Fahrzeug& fahrzeug) const { return offenRappen(fahrzeug) == 0; }
+
+  // Zusatzfeld "vehicle" für die Antwort an die Oberfläche.
+  std::string fahrzeugFeld(const Fahrzeug& fahrzeug) const {
+    return "\"vehicle\":" + fahrzeugJson(fahrzeug);
+  }
 
   std::string fahrzeugJson(const Fahrzeug& fahrzeug) const {
     long minutenGeparkt = minuten(fahrzeug);
